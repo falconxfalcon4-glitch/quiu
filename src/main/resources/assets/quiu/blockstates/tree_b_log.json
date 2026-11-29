@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "quiu:block/tree_b_log"
+  },
+  "axis=x": {
+   "model": "quiu:block/tree_b_log",
+   "x": 90,
+   "y": 90
+  },
+  "axis=z": {
+   "model": "quiu:block/tree_b_log",
+   "x": 90
+  }
+ }
+}

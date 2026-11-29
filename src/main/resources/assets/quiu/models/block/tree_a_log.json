@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {
+  "end": "quiu:block/tree_a_log_top",
+  "side": "quiu:block/tree_a_log"
+ }
+}

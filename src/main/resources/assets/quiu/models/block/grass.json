@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "quiu:block/grass_top",
+  "side": "quiu:block/grass_side",
+  "bottom": "quiu:block/dirt"
+ }
+}

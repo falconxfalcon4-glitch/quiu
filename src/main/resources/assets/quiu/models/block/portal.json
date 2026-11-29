@@ -1,0 +1,76 @@
+{
+ "textures": {
+  "particle": "quiu:block/portal",
+  "p": "quiu:block/portal"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    6,
+    0
+   ],
+   "to": [
+    16,
+    12,
+    16
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#p"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#p"
+    },
+    "north": {
+     "uv": [
+      0,
+      4,
+      16,
+      10
+     ],
+     "texture": "#p"
+    },
+    "south": {
+     "uv": [
+      0,
+      4,
+      16,
+      10
+     ],
+     "texture": "#p"
+    },
+    "east": {
+     "uv": [
+      0,
+      4,
+      16,
+      10
+     ],
+     "texture": "#p"
+    },
+    "west": {
+     "uv": [
+      0,
+      4,
+      16,
+      10
+     ],
+     "texture": "#p"
+    }
+   }
+  }
+ ]
+}

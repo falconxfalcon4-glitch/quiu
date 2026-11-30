@@ -10,11 +10,13 @@
   "grass_color": 11841626,
   "foliage_color": 11841626
  },
- "carvers": [
-  "minecraft:cave",
-  "minecraft:cave_extra_underground",
-  "minecraft:canyon"
- ],
+ "carvers": {
+  "air": [
+   "minecraft:cave",
+   "minecraft:cave_extra_underground",
+   "minecraft:canyon"
+  ]
+ },
  "features": [
   [],
   [

@@ -5,6 +5,7 @@ import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 
 public final class QuiuCommands {
@@ -27,6 +28,16 @@ public final class QuiuCommands {
                 }))
                 .then(CommandManager.literal("back").executes(ctx -> {
                     QuiuTeleport.toOverworld(ctx.getSource().getPlayerOrThrow());
+                    return 1;
+                }))
+                .then(CommandManager.literal("reset").executes(ctx -> {
+                    ServerWorld quiu = ctx.getSource().getServer().getWorld(QuiuMod.QUIU_WORLD);
+                    if (quiu == null) {
+                        ctx.getSource().sendError(Text.literal("La dimension no esta cargada."));
+                        return 0;
+                    }
+                    int g = QuiuArrival.build(quiu);
+                    ctx.getSource().sendFeedback(() -> Text.literal("Charco reconstruido (agua en Y=" + g + ")."), true);
                     return 1;
                 })));
     }

@@ -48,7 +48,7 @@ public final class QuiuTeleport {
             double dx = p.getX() - (QuiuArrival.RX + 0.5);
             double dz = p.getZ() - (QuiuArrival.RZ + 0.5);
             if (dx * dx + dz * dz > 16) continue;
-            int t = quiu.getTopY(Heightmap.Type.WORLD_SURFACE, QuiuArrival.RX, QuiuArrival.RZ);
+            int t = QuiuArrival.topY(quiu, Heightmap.Type.WORLD_SURFACE, QuiuArrival.RX, QuiuArrival.RZ);
             if (!quiu.getBlockState(new BlockPos(QuiuArrival.RX, t - 1, QuiuArrival.RZ)).isOf(QuiuMod.ROPE)) continue;
             if (p.getY() >= t - 2) {
                 toOverworld(p);

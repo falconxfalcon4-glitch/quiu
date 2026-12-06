@@ -8,5 +8,11 @@
  "block.quiu.tree_b_log": "Tronco Quiu B",
  "block.quiu.tree_b_leaves": "Hojas Quiu B",
  "block.quiu.portal": "Portal del Centro Quiu",
- "block.quiu.rope": "Soga Quiu"
+ "block.quiu.rope": "Soga Quiu",
+ "entity.quiu.plumosaurio": "Plumosaurio",
+ "item.quiu.plumosaurio_spawn_egg": "Huevo generador de Plumosaurio",
+ "entity.quiu.velociraptor_verde": "Raptor verde",
+ "entity.quiu.dino_naranja": "Raptor naranja",
+ "item.quiu.velociraptor_verde_spawn_egg": "Huevo generador de Raptor verde",
+ "item.quiu.dino_naranja_spawn_egg": "Huevo generador de Raptor naranja"
 }

@@ -1,5 +1,17 @@
 package com.quiu;
 
+import com.quiu.entity.DinoNaranjaEntity;
+import com.quiu.entity.PlumosaurioEntity;
+import com.quiu.entity.VelociraptorVerdeEntity;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnGroup;
+import net.minecraft.entity.SpawnLocationTypes;
+import net.minecraft.entity.SpawnRestriction;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.SpawnEggItem;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
@@ -63,6 +75,24 @@ public class QuiuMod implements ModInitializer {
             AbstractBlock.Settings.create().noCollision().nonOpaque().strength(0.4F)
                     .sounds(BlockSoundGroup.LADDER).pistonBehavior(PistonBehavior.DESTROY)));
 
+    public static final EntityType<PlumosaurioEntity> PLUMOSAURIO = Registry.register(Registries.ENTITY_TYPE, id("plumosaurio"),
+            EntityType.Builder.create(PlumosaurioEntity::new, SpawnGroup.CREATURE)
+                    .dimensions(3.0F, 5.3F).maxTrackingRange(10).build("plumosaurio"));
+    public static final Item PLUMOSAURIO_SPAWN_EGG = Registry.register(Registries.ITEM, id("plumosaurio_spawn_egg"),
+            new SpawnEggItem(PLUMOSAURIO, 0x5B1A8C, 0xB9B4C8, new Item.Settings()));
+
+    public static final EntityType<VelociraptorVerdeEntity> VELOCIRAPTOR_VERDE = Registry.register(Registries.ENTITY_TYPE, id("velociraptor_verde"),
+            EntityType.Builder.create(VelociraptorVerdeEntity::new, SpawnGroup.CREATURE)
+                    .dimensions(1.4F, 3.3F).maxTrackingRange(10).build("velociraptor_verde"));
+    public static final Item VELOCIRAPTOR_VERDE_SPAWN_EGG = Registry.register(Registries.ITEM, id("velociraptor_verde_spawn_egg"),
+            new SpawnEggItem(VELOCIRAPTOR_VERDE, 0x2F7D2A, 0xB0206A, new Item.Settings()));
+
+    public static final EntityType<DinoNaranjaEntity> DINO_NARANJA = Registry.register(Registries.ENTITY_TYPE, id("dino_naranja"),
+            EntityType.Builder.create(DinoNaranjaEntity::new, SpawnGroup.CREATURE)
+                    .dimensions(1.4F, 2.8F).maxTrackingRange(10).build("dino_naranja"));
+    public static final Item DINO_NARANJA_SPAWN_EGG = Registry.register(Registries.ITEM, id("dino_naranja_spawn_egg"),
+            new SpawnEggItem(DINO_NARANJA, 0xE0600F, 0x1E4FB0, new Item.Settings()));
+
     public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, id("main"),
             FabricItemGroup.builder()
                     .displayName(Text.translatable("itemGroup.quiu"))
@@ -77,6 +107,9 @@ public class QuiuMod implements ModInitializer {
                         entries.add(TREE_A_LEAVES);
                         entries.add(TREE_B_LOG);
                         entries.add(TREE_B_LEAVES);
+                        entries.add(PLUMOSAURIO_SPAWN_EGG);
+                        entries.add(VELOCIRAPTOR_VERDE_SPAWN_EGG);
+                        entries.add(DINO_NARANJA_SPAWN_EGG);
                     }).build());
 
     @Override
@@ -84,6 +117,27 @@ public class QuiuMod implements ModInitializer {
         ServerChunkEvents.CHUNK_LOAD.register(QuiuMod::onChunkLoad);
         ServerTickEvents.END_SERVER_TICK.register(QuiuTeleport::tick);
         CommandRegistrationCallback.EVENT.register(QuiuCommands::register);
+
+        FabricDefaultAttributeRegistry.register(PLUMOSAURIO, PlumosaurioEntity.createAttributes());
+        SpawnRestriction.register(PLUMOSAURIO, SpawnLocationTypes.ON_GROUND,
+                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, MobEntity::canMobSpawn);
+        BiomeModifications.addSpawn(BiomeSelectors.includeByKey(
+                RegistryKey.of(RegistryKeys.BIOME, id("selva_quiu")), RED_BIOME),
+                SpawnGroup.CREATURE, PLUMOSAURIO, 6, 1, 1);
+
+        FabricDefaultAttributeRegistry.register(VELOCIRAPTOR_VERDE, VelociraptorVerdeEntity.createAttributes());
+        SpawnRestriction.register(VELOCIRAPTOR_VERDE, SpawnLocationTypes.ON_GROUND,
+                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, MobEntity::canMobSpawn);
+        BiomeModifications.addSpawn(BiomeSelectors.includeByKey(
+                RegistryKey.of(RegistryKeys.BIOME, id("selva_quiu")), RED_BIOME),
+                SpawnGroup.CREATURE, VELOCIRAPTOR_VERDE, 8, 2, 3);
+
+        FabricDefaultAttributeRegistry.register(DINO_NARANJA, DinoNaranjaEntity.createAttributes());
+        SpawnRestriction.register(DINO_NARANJA, SpawnLocationTypes.ON_GROUND,
+                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, MobEntity::canMobSpawn);
+        BiomeModifications.addSpawn(BiomeSelectors.includeByKey(
+                RegistryKey.of(RegistryKeys.BIOME, id("selva_quiu")), RED_BIOME),
+                SpawnGroup.CREATURE, DINO_NARANJA, 6, 1, 2);
     }
 
     /** Cambia el pasto/tierra de vanilla por los bloques de Quiu, solo dentro de la dimension. */

@@ -8,5 +8,11 @@
  "block.quiu.tree_b_log": "Quiu Log B",
  "block.quiu.tree_b_leaves": "Quiu Leaves B",
  "block.quiu.portal": "Quiu Portal",
- "block.quiu.rope": "Quiu Rope"
+ "block.quiu.rope": "Quiu Rope",
+ "entity.quiu.plumosaurio": "Plumosaurio",
+ "item.quiu.plumosaurio_spawn_egg": "Plumosaurio Spawn Egg",
+ "entity.quiu.velociraptor_verde": "Green Raptor",
+ "entity.quiu.dino_naranja": "Orange Raptor",
+ "item.quiu.velociraptor_verde_spawn_egg": "Green Raptor Spawn Egg",
+ "item.quiu.dino_naranja_spawn_egg": "Orange Raptor Spawn Egg"
 }

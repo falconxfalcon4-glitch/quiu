@@ -44,7 +44,7 @@ public final class QuiuTeleport {
         if (server.getTicks() % 10 != 0) return;
         ServerWorld quiu = server.getWorld(QuiuMod.QUIU_WORLD);
         if (quiu == null || quiu.getPlayers().isEmpty()) return;
-        for (ServerPlayerEntity p : quiu.getPlayers()) {
+        for (ServerPlayerEntity p : new java.util.ArrayList<>(quiu.getPlayers())) {
             double dx = p.getX() - (QuiuArrival.RX + 0.5);
             double dz = p.getZ() - (QuiuArrival.RZ + 0.5);
             if (dx * dx + dz * dz > 16) continue;

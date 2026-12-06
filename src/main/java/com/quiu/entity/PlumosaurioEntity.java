@@ -61,7 +61,7 @@ public class PlumosaurioEntity extends PathAwareEntity implements GeoEntity {
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.12)          // lento
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.9)     // pesado
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 16.0)
-                .add(EntityAttributes.GENERIC_STEP_HEIGHT, 1.5);
+                .add(EntityAttributes.GENERIC_STEP_HEIGHT, 2.5);
     }
 
     @Override

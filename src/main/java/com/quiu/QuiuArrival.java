@@ -15,7 +15,7 @@ public final class QuiuArrival {
 
     public static final int CX = 0, CZ = 0;      // centro del charco
     public static final int R = 12;              // radio del agua
-    public static final int SHORE = 4;           // ancho de la orilla
+    public static final int SHORE = 10;          // ancho de la orilla
     public static final int DEPTH = 6;           // profundidad del agua
     public static final int ROPE_H = 30;         // altura de las sogas
     public static final int RX = CX + R - 3;     // columna de sogas

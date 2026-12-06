@@ -77,7 +77,7 @@ public class QuiuMod implements ModInitializer {
 
     public static final EntityType<PlumosaurioEntity> PLUMOSAURIO = Registry.register(Registries.ENTITY_TYPE, id("plumosaurio"),
             EntityType.Builder.create(PlumosaurioEntity::new, SpawnGroup.CREATURE)
-                    .dimensions(3.0F, 5.3F).maxTrackingRange(10).build("plumosaurio"));
+                    .dimensions(5.7F, 10.0F).maxTrackingRange(16).build("plumosaurio"));
     public static final Item PLUMOSAURIO_SPAWN_EGG = Registry.register(Registries.ITEM, id("plumosaurio_spawn_egg"),
             new SpawnEggItem(PLUMOSAURIO, 0x5B1A8C, 0xB9B4C8, new Item.Settings()));
 
@@ -144,6 +144,8 @@ public class QuiuMod implements ModInitializer {
     private static void onChunkLoad(ServerWorld world, WorldChunk chunk) {
         if (!world.getRegistryKey().equals(QUIU_WORLD)) return;
 
+        QuiuWorldFix.fillOcean(chunk);
+
         ChunkPos cp = chunk.getPos();
         int minX = cp.getStartX();
         int minZ = cp.getStartZ();
@@ -177,5 +179,8 @@ public class QuiuMod implements ModInitializer {
                 }
             }
         }
+
+        QuiuWorldFix.decorate(chunk);
+        QuiuWorldFix.ceiling(chunk);
     }
 }

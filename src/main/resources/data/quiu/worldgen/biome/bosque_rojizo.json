@@ -65,8 +65,12 @@
    "minecraft:spring_lava"
   ],
   [
+   "quiu:tree_a_mix",
    "quiu:tree_b_placed",
-   "minecraft:patch_grass_plain"
+   "minecraft:patch_grass_plain",
+   "minecraft:patch_grass_forest",
+   "minecraft:patch_large_fern",
+   "minecraft:flower_default"
   ],
   []
  ],

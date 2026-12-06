@@ -22,7 +22,7 @@ public final class QuiuTeleport {
             return;
         }
         int g = QuiuArrival.prepare(quiu);
-        player.teleport(quiu, QuiuArrival.CX + 0.5, g + 14, QuiuArrival.CZ + 0.5, player.getYaw(), player.getPitch());
+        player.teleport(quiu, QuiuArrival.CX + 0.5, g + 2, QuiuArrival.CZ + QuiuArrival.R + 2.5, player.getYaw(), player.getPitch());
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 400, 0, false, false));
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 200, 4, false, false));
         player.sendMessage(Text.literal("Centro Quiu"), true);

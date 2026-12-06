@@ -7,7 +7,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class PlumosaurioRenderer extends GeoEntityRenderer<PlumosaurioEntity> {
     public PlumosaurioRenderer(EntityRendererFactory.Context context) {
         super(context, new PlumosaurioModel());
-        this.shadowRadius = 1.8F;
+        this.shadowRadius = 3.4F;
     }
 
     /** Sin el giro de muerte de vanilla: la animacion de muerte ya lo hace. */

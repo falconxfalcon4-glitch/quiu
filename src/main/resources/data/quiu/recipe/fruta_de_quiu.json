@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SGE",
+    "GAG",
+    "VGW"
+  ],
+  "key": {
+    "S": {
+      "item": "quiu:fruta_solaria"
+    },
+    "G": {
+      "item": "quiu:giganto_fruta"
+    },
+    "E": {
+      "item": "quiu:fruta_ecoria"
+    },
+    "A": {
+      "item": "quiu:manzana_ambar"
+    },
+    "V": {
+      "item": "quiu:fruta_visionera"
+    },
+    "W": {
+      "item": "quiu:fruta_vivina"
+    }
+  },
+  "result": {
+    "id": "quiu:fruta_de_quiu",
+    "count": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AGA",
+    "GTG",
+    "AGA"
+  ],
+  "key": {
+    "A": {
+      "item": "quiu:manzana_ambar"
+    },
+    "G": {
+      "item": "quiu:giganto_fruta"
+    },
+    "T": {
+      "item": "minecraft:netherite_upgrade_smithing_template"
+    }
+  },
+  "result": {
+    "id": "quiu:plantilla_mejora_primitiva",
+    "count": 1
+  }
+}

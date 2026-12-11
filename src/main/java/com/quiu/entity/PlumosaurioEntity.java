@@ -7,12 +7,19 @@ import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
+import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import com.quiu.QuiuMod;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -58,7 +65,7 @@ public class PlumosaurioEntity extends PathAwareEntity implements GeoEntity {
     public static DefaultAttributeContainer.Builder createAttributes() {
         return MobEntity.createMobAttributes()
                 .add(EntityAttributes.GENERIC_MAX_HEALTH, MAX_HEALTH)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.12)          // lento
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.16)          // lento
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.9)     // pesado
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 16.0)
                 .add(EntityAttributes.GENERIC_STEP_HEIGHT, 2.5);
@@ -68,7 +75,7 @@ public class PlumosaurioEntity extends PathAwareEntity implements GeoEntity {
     protected void initGoals() {
         // Pasivo: solo deambula y mira. Sin objetivos de ataque.
         this.goalSelector.add(1, new SwimGoal(this));
-        this.goalSelector.add(2, new WanderAroundFarGoal(this, 1.0));
+        this.goalSelector.add(2, new WanderAroundGoal(this, 1.0, 40));
         this.goalSelector.add(3, new LookAtEntityGoal(this, PlayerEntity.class, 10.0F));
         this.goalSelector.add(4, new LookAroundGoal(this));
     }
@@ -96,6 +103,27 @@ public class PlumosaurioEntity extends PathAwareEntity implements GeoEntity {
             this.contactCooldown = CONTACT_COOLDOWN;
             this.triggerAnim("attack_controller", "attack");
         }
+    }
+
+    /** Alimentar con Fruta solaria: la consume, cura al plumosaurio y suelta corazones. */
+    @Override
+    public ActionResult interactMob(PlayerEntity player, Hand hand) {
+        ItemStack stack = player.getStackInHand(hand);
+        if (stack.isOf(QuiuMod.FRUTA_SOLARIA) && this.isAlive()) {
+            if (!this.getWorld().isClient()) {
+                this.heal(10.0F);
+                if (!player.getAbilities().creativeMode) {
+                    stack.decrement(1);
+                }
+                this.playSound(SoundEvents.ENTITY_GENERIC_EAT, 1.0F, 0.6F);
+                if (this.getWorld() instanceof ServerWorld sw) {
+                    sw.spawnParticles(ParticleTypes.HEART, this.getX(), this.getY() + this.getHeight() * 0.8, this.getZ(),
+                            7, 1.0, 0.8, 1.0, 0.02);
+                }
+            }
+            return ActionResult.success(this.getWorld().isClient());
+        }
+        return super.interactMob(player, hand);
     }
 
     /** Alarga la muerte para que se vea la animacion completa. */
@@ -139,7 +167,7 @@ public class PlumosaurioEntity extends PathAwareEntity implements GeoEntity {
             if (this.isDead()) {
                 return state.setAndContinue(DEATH);
             }
-            return state.setAndContinue(state.isMoving() ? WALK : IDLE);
+            return state.setAndContinue((state.isMoving() || this.getVelocity().horizontalLengthSquared() > 1.0E-3) ? WALK : IDLE);
         }));
         controllers.add(new AnimationController<>(this, "attack_controller", 0, state -> PlayState.STOP)
                 .triggerableAnim("attack", ATTACK));

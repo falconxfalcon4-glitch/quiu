@@ -2,6 +2,7 @@ package com.quiu;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LeavesBlock;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.noise.SimplexNoiseSampler;
@@ -37,7 +38,8 @@ public final class QuiuWorldFix {
     private static final int EXCLUDE = QuiuArrival.R + 5;
 
     /** Convierte el fondo de los oceanos en tierra con pasto (ya no hay oceanos). */
-    public static void fillOcean(WorldChunk chunk) {
+    public static boolean[] fillOcean(WorldChunk chunk) {
+        boolean[] filled = new boolean[256];
         ChunkPos cp = chunk.getPos();
         BlockState dirt = Blocks.DIRT.getDefaultState();
         BlockState grass = Blocks.GRASS_BLOCK.getDefaultState();
@@ -72,7 +74,78 @@ public final class QuiuWorldFix {
                 }
                 pos.set(x, SEA_TOP + 1, z);
                 chunk.setBlockState(pos, grass, false);
+                filled[dx * 16 + dz] = true;
             }
+        }
+        return filled;
+    }
+
+    /**
+     * Arboles sobre la tierra que antes era oceano (los de los biomas no llegan ahi porque
+     * el relleno ocurre despues de generar). Pocos y separados, de 4 formas distintas.
+     */
+    public static void trees(WorldChunk chunk, boolean[] filled) {
+        ChunkPos cp = chunk.getPos();
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        int lastLx = -99;
+        int lastLz = -99;
+        for (int i = 0; i < 2; i++) {
+            int hh = hash(cp.x * 7919 + i * 131, cp.z * 104729 - i * 977);
+            if (((hh >>> 12) & 15) >= 10) continue;                 // ~60% de intentos
+            int lx = 4 + ((hh >>> 3) & 7);                           // 4..11: el arbol cabe en el chunk
+            int lz = 4 + ((hh >>> 7) & 7);
+            if (Math.abs(lx - lastLx) < 7 && Math.abs(lz - lastLz) < 7) continue;
+            if (!filled[lx * 16 + lz]) continue;
+
+            int x = cp.getStartX() + lx;
+            int z = cp.getStartZ() + lz;
+            int ground = chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, x, z) - 1;
+            pos.set(x, ground, z);
+            if (!chunk.getBlockState(pos).isOf(QuiuMod.GRASS) && !chunk.getBlockState(pos).isOf(QuiuMod.RED_DIRT)) continue;
+
+            boolean red = chunk.getBiomeForNoiseGen(x >> 2, ground >> 2, z >> 2).matchesKey(QuiuMod.RED_BIOME)
+                    || chunk.getBiomeForNoiseGen(x >> 2, ground >> 2, z >> 2).matchesKey(QuiuMod.YERMO_BIOME);
+            BlockState log = (red ? QuiuMod.TREE_B_LOG : QuiuMod.TREE_A_LOG).getDefaultState();
+            BlockState leaves = (red ? QuiuMod.TREE_B_LEAVES : QuiuMod.TREE_A_LEAVES).getDefaultState()
+                    .with(LeavesBlock.PERSISTENT, true);
+
+            int variant = ((hh >>> 16) & 255) % 4;
+            int extra = (hh >>> 24) & 3;
+            int h;
+            switch (variant) {
+                case 0 -> h = 6 + extra;          // pequeno
+                case 1 -> h = 10 + extra;         // mediano
+                case 2 -> h = 14 + extra;         // alto
+                default -> h = 10 + extra;        // torcido
+            }
+            boolean bent = variant == 3;
+            boolean small = variant == 0;
+
+            for (int k = 0; k < h; k++) {
+                int ox = (bent && k >= h / 2) ? 1 : 0;
+                pos.set(x + ox, ground + 1 + k, z);
+                chunk.setBlockState(pos, log, false);
+            }
+            int topX = x + (bent ? 1 : 0);
+            int topY = ground + h;
+            int[] radii = {2, 3, 3, 2, 1};
+            for (int dy = -2; dy <= 2; dy++) {
+                int r = small ? Math.max(1, radii[dy + 2] - 1) : radii[dy + 2];
+                for (int dx = -r; dx <= r; dx++) {
+                    for (int dz = -r; dz <= r; dz++) {
+                        if (dx * dx + dz * dz > r * r + 1) continue;
+                        int px = topX + dx;
+                        int pz = z + dz;
+                        if (px < cp.getStartX() || px > cp.getEndX() || pz < cp.getStartZ() || pz > cp.getEndZ()) continue;
+                        pos.set(px, topY + dy, pz);
+                        if (chunk.getBlockState(pos).isAir()) {
+                            chunk.setBlockState(pos, leaves, false);
+                        }
+                    }
+                }
+            }
+            lastLx = lx;
+            lastLz = lz;
         }
     }
 

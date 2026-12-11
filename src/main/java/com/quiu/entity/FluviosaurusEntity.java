@@ -118,11 +118,6 @@ public class FluviosaurusEntity extends HostileEntity implements GeoEntity {
         return new AmphibiousSwimNavigation(this, world);
     }
 
-    @Override
-    public boolean canBreatheInWater() {
-        return true;
-    }
-
     /** En el agua nada con soltura (sin esto un mob terrestre casi no avanza bajo el agua). */
     @Override
     public void travel(Vec3d movementInput) {

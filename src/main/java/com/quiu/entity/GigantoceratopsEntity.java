@@ -135,7 +135,9 @@ public class GigantoceratopsEntity extends HostileEntity implements GeoEntity {
     @Override
     protected boolean isImmobile() {
         int s = this.getChargeState();
-        return super.isImmobile() || s == STATE_WINDUP || s == STATE_RECOVER;
+        // Ojo: cuando isImmobile() es true, vanilla NO ejecuta mobTick()/goals. Por eso la maquina de
+        // estados de la embestida NO vive en mobTick() (se congelaba en WINDUP): vive en tick().
+        return super.isImmobile() || s != STATE_NORMAL;
     }
 
     // ---------------------------------------------------------------- IA
@@ -149,7 +151,7 @@ public class GigantoceratopsEntity extends HostileEntity implements GeoEntity {
         this.goalSelector.add(6, new LookAroundGoal(this));
         this.targetSelector.add(1, new RevengeGoal(this));
         this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, 1, true, false,
-                p -> this.squaredDistanceTo(p) <= AGGRO_DISTANCE * AGGRO_DISTANCE));
+                p -> this.squaredDistanceTo(p) <= (AGGRO_DISTANCE + 6.0) * (AGGRO_DISTANCE + 6.0)));
     }
 
     /** Persigue al objetivo y, de cerca, le da cornadas. Solo actua en estado NORMAL. */
@@ -220,9 +222,15 @@ public class GigantoceratopsEntity extends HostileEntity implements GeoEntity {
 
     // ---------------------------------------------------------------- embestida
 
+    /**
+     * La maquina de estados corre en tick() (siempre, aunque el mob este "inmovil"), no en mobTick():
+     * vanilla se salta mobTick() mientras isImmobile() es true y el mob se quedaba congelado.
+     */
     @Override
-    protected void mobTick() {
-        super.mobTick();
+    public void tick() {
+        super.tick();
+        if (this.getWorld().isClient() || !this.isAlive()) return;
+
         if (this.chargeCooldown > 0) this.chargeCooldown--;
 
         LivingEntity target = this.getTarget();
@@ -242,12 +250,26 @@ public class GigantoceratopsEntity extends HostileEntity implements GeoEntity {
             case STATE_CHARGE -> tickCharge();
             case STATE_RECOVER -> {
                 this.stateTicks++;
+                this.getNavigation().stop();
                 if (this.stateTicks >= RECOVER_TICKS) {
-                    setChargeState(STATE_NORMAL);
-                    this.chargeCooldown = CHARGE_COOLDOWN;
+                    endCharge();
                 }
             }
             default -> { }
+        }
+    }
+
+    /** Vuelve a la normalidad y retoma la persecucion (aunque la victima haya salido volando lejos). */
+    private void endCharge() {
+        setChargeState(STATE_NORMAL);
+        this.chargeCooldown = CHARGE_COOLDOWN;
+        this.setVelocity(0, this.getVelocity().y, 0);
+        LivingEntity t = this.getTarget();
+        if (t == null || !t.isAlive()) {
+            PlayerEntity p = this.getWorld().getClosestPlayer(this, 32.0);
+            if (p != null && !p.isCreative() && !p.isSpectator()) {
+                this.setTarget(p);
+            }
         }
     }
 

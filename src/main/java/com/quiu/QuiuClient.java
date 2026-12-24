@@ -3,7 +3,9 @@ package com.quiu;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.render.RenderLayer;
+import com.quiu.client.SacoScreen;
 import com.quiu.client.ChoneliaRenderer;
 import com.quiu.client.DactyloClient;
 import com.quiu.client.FluviosaurusRenderer;
@@ -32,7 +34,9 @@ public class QuiuClient implements ClientModInitializer {
         EntityRendererRegistry.register(QuiuMod.FLUVIOSAURUS, FluviosaurusRenderer::new);
         EntityRendererRegistry.register(QuiuMod.GIGANTOCERATOPS, GigantoceratopsRenderer::new);
         HudRenderCallback.EVENT.register(ZarinosaOverlay::render);
+        HandledScreens.register(QuiuMod.SACO_HANDLER, SacoScreen::new);
         DactyloClient.register();
         com.quiu.client.PrimitiveArmorClient.register();
+        com.quiu.client.MascaraClient.register();
     }
 }

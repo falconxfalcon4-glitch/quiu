@@ -1,5 +1,6 @@
 package com.quiu.entity;
 
+import java.util.EnumSet;
 import java.util.UUID;
 
 import net.minecraft.entity.Entity;
@@ -9,7 +10,7 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.PounceAtTargetGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
@@ -110,7 +111,7 @@ public class ZarinosaEntity extends HostileEntity implements GeoEntity {
     protected void initGoals() {
         this.goalSelector.add(0, new SwimGoal(this));
         this.goalSelector.add(1, new LeapGoal(this));
-        this.goalSelector.add(2, new MeleeAttackGoal(this, 1.15, true));
+        this.goalSelector.add(2, new ClimbOnHeadGoal(this, 1.3));
         this.goalSelector.add(5, new WanderAroundFarGoal(this, 0.8));
         this.goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.add(7, new LookAroundGoal(this));
@@ -154,6 +155,72 @@ public class ZarinosaEntity extends HostileEntity implements GeoEntity {
         }
     }
 
+    /**
+     * Corre hacia el jugador hasta tenerlo pegado (no se queda "mordiendo" en el suelo a 1.5 bloques
+     * como hacia MeleeAttackGoal). El subirse a la cabeza lo hace tryAttach() desde tick().
+     */
+    private static class ClimbOnHeadGoal extends Goal {
+        private final ZarinosaEntity mob;
+        private final double speed;
+        private int repath = 0;
+
+        ClimbOnHeadGoal(ZarinosaEntity mob, double speed) {
+            this.mob = mob;
+            this.speed = speed;
+            this.setControls(EnumSet.of(Control.MOVE, Control.LOOK));
+        }
+
+        @Override
+        public boolean canStart() {
+            LivingEntity t = mob.getTarget();
+            return !mob.hasVehicle() && t instanceof PlayerEntity && t.isAlive();
+        }
+
+        @Override
+        public boolean shouldContinue() {
+            return canStart();
+        }
+
+        @Override
+        public void start() {
+            repath = 0;
+        }
+
+        @Override
+        public void stop() {
+            mob.getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity t = mob.getTarget();
+            if (t == null) return;
+            mob.getLookControl().lookAt(t, 30.0F, 30.0F);
+            if (--repath <= 0) {
+                repath = 4;
+                mob.getNavigation().startMovingTo(t, speed);
+            }
+            // Si ya esta lo bastante cerca, se sube (por si el tick de la entidad aun no lo hizo).
+            if (t instanceof PlayerEntity p) mob.tryAttach(p);
+        }
+    }
+
+    /** Intenta subirse a la cabeza del jugador. Devuelve true si quedo montada. */
+    private boolean tryAttach(PlayerEntity p) {
+        if (this.hasVehicle() || !p.isAlive() || p.isSpectator() || carriesOne(p)) return false;
+        // Margen generoso: en el suelo ella queda a ~1 bloque del jugador y la cabeza esta 1.8 mas arriba.
+        if (!this.getBoundingBox().expand(0.9, 1.0, 0.9).intersects(p.getBoundingBox())) return false;
+        if (this.startRiding(p, true)) {
+            this.attachedTo = p.getUuid();
+            this.drainTimer = 0;
+            this.setTarget(null);
+            this.getNavigation().stop();
+            this.playSound(SoundEvents.ENTITY_SLIME_SQUISH, 1.0F, 1.2F);
+            return true;
+        }
+        return false;
+    }
+
     // ---------------------------------------------------------------- agarrarse, cegar y drenar
 
     @Override
@@ -191,14 +258,8 @@ public class ZarinosaEntity extends HostileEntity implements GeoEntity {
             }
         } else {
             LivingEntity target = this.getTarget();
-            if (target instanceof PlayerEntity p && p.isAlive() && !carriesOne(p)
-                    && this.getBoundingBox().expand(0.25).intersects(p.getBoundingBox())) {
-                if (this.startRiding(p, true)) {
-                    this.attachedTo = p.getUuid();
-                    this.drainTimer = 0;
-                    this.setTarget(null);
-                    this.playSound(SoundEvents.ENTITY_SLIME_SQUISH, 1.0F, 1.2F);
-                }
+            if (target instanceof PlayerEntity p) {
+                tryAttach(p);
             }
         }
     }

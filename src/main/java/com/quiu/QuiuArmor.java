@@ -44,6 +44,26 @@ public final class QuiuArmor {
     public static final Item PANTALONES = piece("pantalones_primitivos", ArmorItem.Type.LEGGINGS);
     public static final Item BOTAS = piece("botas_primitivas", ArmorItem.Type.BOOTS);
 
+    /** Mascara anti esporas: casco con un punto mas de proteccion que el de hierro (3 contra 2). */
+    public static final RegistryEntry<ArmorMaterial> ANTI_ESPORAS = Registry.registerReference(Registries.ARMOR_MATERIAL,
+            QuiuMod.id("anti_esporas"), new ArmorMaterial(
+                    new EnumMap<>(java.util.Map.of(
+                            ArmorItem.Type.HELMET, 3,
+                            ArmorItem.Type.CHESTPLATE, 6,
+                            ArmorItem.Type.LEGGINGS, 5,
+                            ArmorItem.Type.BOOTS, 2,
+                            ArmorItem.Type.BODY, 5)),
+                    9,
+                    SoundEvents.ITEM_ARMOR_EQUIP_IRON,
+                    () -> Ingredient.ofItems(net.minecraft.item.Items.IRON_INGOT),
+                    List.of(new ArmorMaterial.Layer(QuiuMod.id("anti_esporas"))),
+                    0.0F,
+                    0.0F));
+
+    public static final Item MASCARA = Registry.register(Registries.ITEM, QuiuMod.id("mascara_anti_esporas"),
+            new ArmorItem(ANTI_ESPORAS, ArmorItem.Type.HELMET,
+                    new Item.Settings().maxDamage(ArmorItem.Type.HELMET.getMaxDamage(18))));
+
     /** Fuerza la carga de la clase (registra material e items). */
     public static void init() {}
 }

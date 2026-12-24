@@ -15,6 +15,7 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
@@ -57,6 +58,9 @@ public class PlumosaurioEntity extends PathAwareEntity implements GeoEntity {
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private int contactCooldown = 0;
+    /** Frutas solaria comidas desde la ultima basura (suelta 1 basura cada 5). */
+    private static final int FRUITS_PER_WASTE = 5;
+    private int fruitsEaten = 0;
 
     public PlumosaurioEntity(EntityType<? extends PlumosaurioEntity> type, World world) {
         super(type, world);
@@ -116,6 +120,11 @@ public class PlumosaurioEntity extends PathAwareEntity implements GeoEntity {
                     stack.decrement(1);
                 }
                 this.playSound(SoundEvents.ENTITY_GENERIC_EAT, 1.0F, 0.6F);
+                this.fruitsEaten++;
+                if (this.fruitsEaten >= FRUITS_PER_WASTE) {
+                    this.fruitsEaten = 0;
+                    this.dropStack(new ItemStack(QuiuMod.BASURA_PLUMOSAURIO));
+                }
                 if (this.getWorld() instanceof ServerWorld sw) {
                     sw.spawnParticles(ParticleTypes.HEART, this.getX(), this.getY() + this.getHeight() * 0.8, this.getZ(),
                             7, 1.0, 0.8, 1.0, 0.02);
@@ -124,6 +133,18 @@ public class PlumosaurioEntity extends PathAwareEntity implements GeoEntity {
             return ActionResult.success(this.getWorld().isClient());
         }
         return super.interactMob(player, hand);
+    }
+
+    @Override
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putInt("FruitsEaten", this.fruitsEaten);
+    }
+
+    @Override
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        this.fruitsEaten = nbt.getInt("FruitsEaten");
     }
 
     /** Alarga la muerte para que se vea la animacion completa. */

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "T T",
+    "TCT",
+    "TTT"
+  ],
+  "key": {
+    "T": {
+      "item": "quiu:tela_primitiva"
+    },
+    "C": {
+      "item": "quiu:cuerda_resistente"
+    }
+  },
+  "result": {
+    "id": "quiu:saco",
+    "count": 1
+  }
+}

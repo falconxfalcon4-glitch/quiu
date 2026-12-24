@@ -79,26 +79,26 @@
    {
     "type": "minecraft:spider",
     "weight": 100,
-    "minCount": 4,
-    "maxCount": 4
+    "minCount": 1,
+    "maxCount": 2
    },
    {
     "type": "minecraft:zombie",
     "weight": 95,
-    "minCount": 4,
-    "maxCount": 4
+    "minCount": 1,
+    "maxCount": 2
    },
    {
     "type": "minecraft:skeleton",
     "weight": 100,
-    "minCount": 4,
-    "maxCount": 4
+    "minCount": 1,
+    "maxCount": 2
    },
    {
     "type": "minecraft:creeper",
     "weight": 100,
-    "minCount": 4,
-    "maxCount": 4
+    "minCount": 1,
+    "maxCount": 2
    }
   ],
   "creature": [],
@@ -106,8 +106,8 @@
    {
     "type": "minecraft:bat",
     "weight": 10,
-    "minCount": 8,
-    "maxCount": 8
+    "minCount": 1,
+    "maxCount": 2
    }
   ],
   "axolotls": [],
@@ -116,6 +116,27 @@
   "water_ambient": [],
   "misc": []
  },
- "spawn_costs": {},
- "creature_spawn_probability": 0.7
+ "spawn_costs": {
+  "minecraft:spider": {
+   "energy_budget": 0.12,
+   "charge": 0.7
+  },
+  "minecraft:zombie": {
+   "energy_budget": 0.12,
+   "charge": 0.7
+  },
+  "minecraft:skeleton": {
+   "energy_budget": 0.12,
+   "charge": 0.7
+  },
+  "minecraft:creeper": {
+   "energy_budget": 0.12,
+   "charge": 0.7
+  },
+  "minecraft:bat": {
+   "energy_budget": 0.12,
+   "charge": 0.7
+  }
+ },
+ "creature_spawn_probability": 0.15
 }

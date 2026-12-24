@@ -1,4 +1,7 @@
 {
   "replace": false,
-  "values": ["quiu:mascara_anti_esporas"]
+  "values": [
+    "quiu:mascara_anti_esporas",
+    "quiu:casco_primitivo"
+  ]
 }

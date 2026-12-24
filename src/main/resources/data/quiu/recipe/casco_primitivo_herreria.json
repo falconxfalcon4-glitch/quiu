@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": { "item": "quiu:plantilla_mejora_primitiva" },
+  "base": { "item": "minecraft:diamond_helmet" },
+  "addition": { "item": "minecraft:netherite_ingot" },
+  "result": { "id": "quiu:casco_primitivo", "count": 1 }
+}

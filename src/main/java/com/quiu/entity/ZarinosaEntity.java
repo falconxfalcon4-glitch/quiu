@@ -18,11 +18,12 @@ import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.network.packet.s2c.play.EntityPassengersSetS2CPacket;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -43,13 +44,13 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 /**
  * Zarinosa espigueya: bicho de las cuevas que salta a tu cabeza.
  *
- * - Se te sube a la cabeza (queda montada sobre ti), te CIEGA (efecto ceguera) y te DRENA vida.
+ * - Se te sube a la cabeza (queda montada sobre ti), te muerde y te DRENA vida (sin ceguera).
  * - Quien la lleva NO puede quitarsela (sus golpes no le hacen dano): necesitas que OTRA persona la golpee.
  * - Tiene muy poca vida (MAX_HEALTH 4 = 2 corazones), muere facil.
  * - En pantalla, mientras la llevas, los bordes se ponen verdes (ZarinosaOverlay, solo cliente).
  * - Aparece bajo tierra (cuevas) en los biomas de Quiu.
  *
- * Animaciones (animation.zarinosa_espigueya.*): idle, walk, leap, cling, hurt, death.
+ * Animaciones (animation.zarinosa_espigueya.*): idle, walk, leap, cling, bite, hurt, death.
  */
 public class ZarinosaEntity extends HostileEntity implements GeoEntity {
     public static final double MAX_HEALTH = 4.0;
@@ -68,6 +69,7 @@ public class ZarinosaEntity extends HostileEntity implements GeoEntity {
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.zarinosa_espigueya.walk");
     private static final RawAnimation CLING = RawAnimation.begin().thenLoop("animation.zarinosa_espigueya.cling");
     private static final RawAnimation LEAP = RawAnimation.begin().thenPlay("animation.zarinosa_espigueya.leap");
+    private static final RawAnimation BITE = RawAnimation.begin().thenPlay("animation.zarinosa_espigueya.bite");
     private static final RawAnimation HURT = RawAnimation.begin().thenPlay("animation.zarinosa_espigueya.hurt");
     private static final RawAnimation DEATH = RawAnimation.begin().then("animation.zarinosa_espigueya.death", Animation.LoopType.HOLD_ON_LAST_FRAME);
 
@@ -211,6 +213,7 @@ public class ZarinosaEntity extends HostileEntity implements GeoEntity {
         // Margen generoso: en el suelo ella queda a ~1 bloque del jugador y la cabeza esta 1.8 mas arriba.
         if (!this.getBoundingBox().expand(0.9, 1.0, 0.9).intersects(p.getBoundingBox())) return false;
         if (this.startRiding(p, true)) {
+            syncRider(p);
             this.attachedTo = p.getUuid();
             this.drainTimer = 0;
             this.setTarget(null);
@@ -221,7 +224,40 @@ public class ZarinosaEntity extends HostileEntity implements GeoEntity {
         return false;
     }
 
-    // ---------------------------------------------------------------- agarrarse, cegar y drenar
+    /**
+     * El servidor avisa de los pasajeros a los demas jugadores, pero NO al propio jugador que la carga.
+     * Sin este paquete, su pantalla nunca se entera de que la lleva en la cabeza.
+     */
+    private static void syncRider(Entity vehicle) {
+        if (vehicle instanceof ServerPlayerEntity player && player.networkHandler != null) {
+            player.networkHandler.sendPacket(new EntityPassengersSetS2CPacket(player));
+        }
+    }
+
+    /** Al bajarse (muerte, desaparicion, etc.) tambien hay que avisarle. */
+    @Override
+    public void stopRiding() {
+        Entity vehicle = this.getVehicle();
+        super.stopRiding();
+        if (vehicle != null) syncRider(vehicle);
+    }
+
+    /** Mira siempre hacia donde mira la cabeza que la lleva (se ejecuta en servidor y cliente). */
+    @Override
+    public void tickRiding() {
+        super.tickRiding();
+        if (this.getVehicle() instanceof PlayerEntity player) {
+            float yaw = player.getHeadYaw();
+            this.setYaw(yaw);
+            this.bodyYaw = yaw;
+            this.headYaw = yaw;
+            this.prevYaw = yaw;
+            this.prevBodyYaw = yaw;
+            this.prevHeadYaw = yaw;
+        }
+    }
+
+    // ---------------------------------------------------------------- agarrarse, morder y drenar
 
     @Override
     public void tick() {
@@ -230,19 +266,19 @@ public class ZarinosaEntity extends HostileEntity implements GeoEntity {
 
         Entity vehicle = this.getVehicle();
         if (vehicle instanceof PlayerEntity player) {
-            // Va mirando para donde mira quien la lleva.
-            this.setYaw(player.getYaw());
-            this.bodyYaw = player.getYaw();
-            this.headYaw = player.getYaw();
+            // Si quien la lleva muere o pasa a espectador, se suelta.
+            if (!player.isAlive() || player.isSpectator()) {
+                this.attachedTo = null;
+                this.drainTimer = 0;
+                this.stopRiding();
+                return;
+            }
             if (this.getTarget() != null) this.setTarget(null);
             this.getNavigation().stop();
 
             this.drainTimer++;
-            if (this.drainTimer % 10 == 0) {
-                // Ceguera corta que se renueva sola mientras siga encima.
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 40, 0, false, false, false), this);
-            }
             if (this.drainTimer % DRAIN_INTERVAL == 0) {
+                this.triggerAnim("attack_controller", "bite");
                 if (player.damage(this.getDamageSources().magic(), DRAIN_DAMAGE)) {
                     this.heal(DRAIN_HEAL);
                 }
@@ -250,8 +286,8 @@ public class ZarinosaEntity extends HostileEntity implements GeoEntity {
         } else if (this.attachedTo != null) {
             // Algo la bajo (agua, teletransporte...): si el jugador sigue ahi, se vuelve a subir.
             PlayerEntity p = this.getWorld().getPlayerByUuid(this.attachedTo);
-            if (p != null && p.isAlive() && !carriesOne(p)) {
-                this.startRiding(p, true);
+            if (p != null && p.isAlive() && !p.isSpectator() && !carriesOne(p)) {
+                if (this.startRiding(p, true)) syncRider(p);
             } else {
                 this.attachedTo = null;
                 this.drainTimer = 0;
@@ -271,6 +307,10 @@ public class ZarinosaEntity extends HostileEntity implements GeoEntity {
         // Quien la lleva en la cabeza no se la puede quitar: necesita ayuda de otra persona.
         Entity vehicle = this.getVehicle();
         if (vehicle != null && source.getAttacker() == vehicle) {
+            return false;
+        }
+        // Montada en la cabeza en una cueva baja queda dentro del techo: que no se asfixie.
+        if (vehicle != null && source.isOf(DamageTypes.IN_WALL)) {
             return false;
         }
         boolean hit = super.damage(source, amount);
@@ -317,10 +357,11 @@ public class ZarinosaEntity extends HostileEntity implements GeoEntity {
             if (this.hasVehicle()) {
                 return state.setAndContinue(CLING);
             }
-            return state.setAndContinue(state.isMoving() ? WALK : IDLE);
+            return state.setAndContinue(state.isMoving() || this.limbAnimator.getSpeed() > 0.02F ? WALK : IDLE);
         }));
         controllers.add(new AnimationController<>(this, "attack_controller", 0, state -> PlayState.STOP)
-                .triggerableAnim("leap", LEAP));
+                .triggerableAnim("leap", LEAP)
+                .triggerableAnim("bite", BITE));
         controllers.add(new AnimationController<>(this, "hurt_controller", 0, state -> PlayState.STOP)
                 .triggerableAnim("hurt", HURT));
     }

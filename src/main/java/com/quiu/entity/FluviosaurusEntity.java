@@ -125,6 +125,7 @@ public class FluviosaurusEntity extends HostileEntity implements GeoEntity {
             this.updateVelocity(this.getMovementSpeed() * 0.25F, movementInput);
             this.move(MovementType.SELF, this.getVelocity());
             this.setVelocity(this.getVelocity().multiply(0.9));
+            this.updateLimbs(false);
         } else {
             super.travel(movementInput);
         }
@@ -306,7 +307,7 @@ public class FluviosaurusEntity extends HostileEntity implements GeoEntity {
             if (this.isDead()) {
                 return state.setAndContinue(DEATH);
             }
-            if (state.isMoving()) {
+            if (state.isMoving() || this.limbAnimator.getSpeed() > 0.02F) {
                 return state.setAndContinue(this.isTouchingWater() ? SWIM : WALK);
             }
             return state.setAndContinue(IDLE);

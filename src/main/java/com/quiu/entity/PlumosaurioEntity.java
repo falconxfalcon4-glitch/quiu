@@ -188,7 +188,7 @@ public class PlumosaurioEntity extends PathAwareEntity implements GeoEntity {
             if (this.isDead()) {
                 return state.setAndContinue(DEATH);
             }
-            return state.setAndContinue((state.isMoving() || this.getVelocity().horizontalLengthSquared() > 1.0E-3) ? WALK : IDLE);
+            return state.setAndContinue((state.isMoving() || this.limbAnimator.getSpeed() > 0.02F) ? WALK : IDLE);
         }));
         controllers.add(new AnimationController<>(this, "attack_controller", 0, state -> PlayState.STOP)
                 .triggerableAnim("attack", ATTACK));

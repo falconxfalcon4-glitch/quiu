@@ -112,7 +112,7 @@ public class GigantoceratopsEntity extends HostileEntity implements GeoEntity {
                 .add(EntityAttributes.GENERIC_ARMOR, 8.0)
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.9)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 32.0)
-                .add(EntityAttributes.GENERIC_STEP_HEIGHT, 1.25);
+                .add(EntityAttributes.GENERIC_STEP_HEIGHT, 1.6);
     }
 
     // ---------------------------------------------------------------- estado (sincronizado)
@@ -408,7 +408,7 @@ public class GigantoceratopsEntity extends HostileEntity implements GeoEntity {
                 case STATE_RECOVER:
                     return state.setAndContinue(RECOVER);
                 default:
-                    return state.setAndContinue(state.isMoving() ? WALK : IDLE);
+                    return state.setAndContinue(state.isMoving() || this.limbAnimator.getSpeed() > 0.02F ? WALK : IDLE);
             }
         }));
         controllers.add(new AnimationController<>(this, "attack_controller", 0, state -> PlayState.STOP)

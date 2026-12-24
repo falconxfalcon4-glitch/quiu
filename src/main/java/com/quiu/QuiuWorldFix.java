@@ -185,10 +185,7 @@ public final class QuiuWorldFix {
         BlockState red = QuiuMod.RED_DIRT.getDefaultState();
         BlockState band = Blocks.BROWN_TERRACOTTA.getDefaultState();
 
-        // ya construido? (el primer bloque de la capa es siempre tierra rojiza)
-        int b0 = bottom(minX, minZ);
-        ChunkSection s0 = chunk.getSection(chunk.getSectionIndex(b0));
-        if (s0.getBlockState(minX & 15, b0 & 15, minZ & 15).isOf(QuiuMod.RED_DIRT)) return;
+        if (yaProcesado(chunk)) return;
 
         for (int dx = 0; dx < 16; dx++) {
             for (int dz = 0; dz < 16; dz++) {
@@ -203,6 +200,15 @@ public final class QuiuWorldFix {
             }
         }
         chunk.setNeedsSaving(true);
+    }
+
+    /** El techo es lo ultimo que se construye: si ya esta, el chunk esta completo. */
+    public static boolean yaProcesado(WorldChunk chunk) {
+        int x = chunk.getPos().getStartX();
+        int z = chunk.getPos().getStartZ();
+        int y = bottom(x, z);
+        ChunkSection s = chunk.getSection(chunk.getSectionIndex(y));
+        return s.getBlockState(x & 15, y & 15, z & 15).isOf(QuiuMod.RED_DIRT);
     }
 
     /** Altura (Y) del punto mas bajo del techo en esa columna: picos y valles. */

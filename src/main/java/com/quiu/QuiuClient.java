@@ -38,5 +38,6 @@ public class QuiuClient implements ClientModInitializer {
         DactyloClient.register();
         com.quiu.client.PrimitiveArmorClient.register();
         com.quiu.client.MascaraClient.register();
+        com.quiu.client.GuiaKey.register();
     }
 }

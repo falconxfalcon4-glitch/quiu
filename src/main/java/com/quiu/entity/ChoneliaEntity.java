@@ -87,6 +87,7 @@ public class ChoneliaEntity extends PathAwareEntity implements GeoEntity {
             this.updateVelocity(this.getMovementSpeed() * 0.2F, movementInput);
             this.move(MovementType.SELF, this.getVelocity());
             this.setVelocity(this.getVelocity().multiply(0.9));
+            this.updateLimbs(false);
         } else {
             super.travel(movementInput);
         }
@@ -250,7 +251,7 @@ public class ChoneliaEntity extends PathAwareEntity implements GeoEntity {
             if (this.isDead()) {
                 return state.setAndContinue(DEATH);
             }
-            return state.setAndContinue(state.isMoving() ? WALK : IDLE);
+            return state.setAndContinue((state.isMoving() || this.limbAnimator.getSpeed() > 0.02F) ? WALK : IDLE);
         }));
         controllers.add(new AnimationController<>(this, "attack_controller", 0, state -> PlayState.STOP)
                 .triggerableAnim("attack", ATTACK));

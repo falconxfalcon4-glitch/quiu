@@ -15,7 +15,7 @@ public final class ZarinosaOverlay {
     /** Franjas por borde (mas = degradado mas suave). */
     private static final int STRIPS = 40;
     /** Que parte de la pantalla (del lado mas corto) ocupa el degradado. */
-    private static final double DEPTH = 0.33;
+    private static final double DEPTH = 0.22;
     private static final int GREEN = 0x3FB618;
 
     private static float intensity = 0.0F;
@@ -40,7 +40,7 @@ public final class ZarinosaOverlay {
 
         for (int i = 0; i < STRIPS; i++) {
             double f = 1.0 - (double) i / STRIPS;
-            int a = (int) (255.0 * 0.8 * intensity * pulse * f * f);
+            int a = (int) (255.0 * 0.5 * intensity * pulse * f * f);
             if (a <= 0) continue;
             int color = (a << 24) | GREEN;
             int t0 = (int) (i * step);

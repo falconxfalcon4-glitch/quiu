@@ -7,7 +7,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class GigantoceratopsRenderer extends GeoEntityRenderer<GigantoceratopsEntity> {
     public GigantoceratopsRenderer(EntityRendererFactory.Context context) {
         super(context, new GigantoceratopsModel());
-        this.shadowRadius = 2.0F;
+        this.shadowRadius = 3.0F;
     }
 
     /** Sin el giro de muerte de vanilla: la animacion de muerte ya lo hace. */

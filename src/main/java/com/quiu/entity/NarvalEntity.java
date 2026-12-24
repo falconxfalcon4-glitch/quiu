@@ -121,6 +121,7 @@ public class NarvalEntity extends WaterCreatureEntity implements GeoEntity {
             // La velocidad la manda NarvalMoveControl / RamGoal; aqui solo se mueve y se frena un poco.
             this.move(MovementType.SELF, this.getVelocity());
             this.setVelocity(this.getVelocity().multiply(0.94));
+            this.updateLimbs(false);
         } else {
             super.travel(movementInput);
         }
@@ -326,7 +327,7 @@ public class NarvalEntity extends WaterCreatureEntity implements GeoEntity {
             if (this.isDead()) {
                 return state.setAndContinue(DEATH);
             }
-            return state.setAndContinue(state.isMoving() ? SWIM : IDLE);
+            return state.setAndContinue((state.isMoving() || this.limbAnimator.getSpeed() > 0.02F) ? SWIM : IDLE);
         }));
         controllers.add(new AnimationController<>(this, "attack_controller", 0, state -> PlayState.STOP)
                 .triggerableAnim("attack", ATTACK));

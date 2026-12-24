@@ -94,7 +94,7 @@ public abstract class RaptorEntity extends PathAwareEntity implements GeoEntity 
             if (this.isDead()) {
                 return state.setAndContinue(this.death);
             }
-            if (state.isMoving()) {
+            if (state.isMoving() || this.limbAnimator.getSpeed() > 0.02F) {
                 return state.setAndContinue(this.getTarget() != null ? this.run : this.walk);
             }
             return state.setAndContinue(this.idle);

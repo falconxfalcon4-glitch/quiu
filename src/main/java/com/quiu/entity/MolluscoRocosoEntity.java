@@ -517,7 +517,7 @@ public class MolluscoRocosoEntity extends HostileEntity implements GeoEntity {
                 case STATE_EMERGING:
                     return state.setAndContinue(EMERGE);
                 default:
-                    return state.setAndContinue(state.isMoving() ? WALK : IDLE);
+                    return state.setAndContinue(state.isMoving() || this.limbAnimator.getSpeed() > 0.02F ? WALK : IDLE);
             }
         }));
         controllers.add(new AnimationController<>(this, "attack_controller", 0, state -> PlayState.STOP)

@@ -198,7 +198,7 @@ public class QuiuMod implements ModInitializer {
 
     public static final EntityType<GigantoceratopsEntity> GIGANTOCERATOPS = Registry.register(Registries.ENTITY_TYPE, id("gigantoceratops"),
             EntityType.Builder.create(GigantoceratopsEntity::new, SpawnGroup.CREATURE)
-                    .dimensions(2.4F, 3.0F).maxTrackingRange(16).build("gigantoceratops"));
+                    .dimensions(3.6F, 4.4F).maxTrackingRange(16).build("gigantoceratops"));
     public static final Item GIGANTOCERATOPS_SPAWN_EGG = Registry.register(Registries.ITEM, id("gigantoceratops_spawn_egg"),
             new SpawnEggItem(GIGANTOCERATOPS, 0x2B2B2E, 0x2E6BFF, new Item.Settings()));
 
@@ -334,6 +334,7 @@ public class QuiuMod implements ModInitializer {
     @Override
     public void onInitialize() {
         QuiuKeepInventory.register();
+        QuiuSpawnLimit.register();
         ServerChunkEvents.CHUNK_LOAD.register(QuiuMod::onChunkLoad);
         ServerTickEvents.END_SERVER_TICK.register(QuiuTeleport::tick);
         ServerTickEvents.END_SERVER_TICK.register(QuiuEffects::tick);
@@ -341,37 +342,37 @@ public class QuiuMod implements ModInitializer {
 
         FabricDefaultAttributeRegistry.register(PLUMOSAURIO, PlumosaurioEntity.createAttributes());
         SpawnRestriction.register(PLUMOSAURIO, SpawnLocationTypes.ON_GROUND,
-                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, MobEntity::canMobSpawn);
+                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, QuiuSpawnLimit.limitar(MobEntity::canMobSpawn));
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(
                 RegistryKey.of(RegistryKeys.BIOME, id("selva_quiu")), RED_BIOME, YERMO_BIOME),
                 SpawnGroup.CREATURE, PLUMOSAURIO, 10, 1, 1);
 
         FabricDefaultAttributeRegistry.register(VELOCIRAPTOR_VERDE, VelociraptorVerdeEntity.createAttributes());
         SpawnRestriction.register(VELOCIRAPTOR_VERDE, SpawnLocationTypes.ON_GROUND,
-                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, MobEntity::canMobSpawn);
+                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, QuiuSpawnLimit.limitar(MobEntity::canMobSpawn));
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(
                 RegistryKey.of(RegistryKeys.BIOME, id("selva_quiu")), RED_BIOME, YERMO_BIOME),
-                SpawnGroup.CREATURE, VELOCIRAPTOR_VERDE, 12, 2, 3);
+                SpawnGroup.CREATURE, VELOCIRAPTOR_VERDE, 10, 1, 2);
 
         FabricDefaultAttributeRegistry.register(DINO_NARANJA, DinoNaranjaEntity.createAttributes());
         SpawnRestriction.register(DINO_NARANJA, SpawnLocationTypes.ON_GROUND,
-                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, MobEntity::canMobSpawn);
+                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, QuiuSpawnLimit.limitar(MobEntity::canMobSpawn));
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(
                 RegistryKey.of(RegistryKeys.BIOME, id("selva_quiu")), RED_BIOME, YERMO_BIOME),
-                SpawnGroup.CREATURE, DINO_NARANJA, 12, 1, 2);
+                SpawnGroup.CREATURE, DINO_NARANJA, 8, 1, 1);
 
         PayloadTypeRegistry.playS2C().register(StainPayload.ID, StainPayload.CODEC);
 
         FabricDefaultAttributeRegistry.register(DACTYLO_BEBE, DactyloBebeEntity.createAttributes());
         SpawnRestriction.register(DACTYLO_BEBE, SpawnLocationTypes.ON_GROUND,
-                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, MobEntity::canMobSpawn);
+                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, QuiuSpawnLimit.limitar(MobEntity::canMobSpawn));
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(
                 RegistryKey.of(RegistryKeys.BIOME, id("selva_quiu")), RED_BIOME, YERMO_BIOME),
-                SpawnGroup.CREATURE, DACTYLO_BEBE, 8, 1, 2);
+                SpawnGroup.CREATURE, DACTYLO_BEBE, 6, 1, 1);
 
         FabricDefaultAttributeRegistry.register(REPTISAURIO_SALVAJE, ReptisaurioSalvajeEntity.createAttributes());
         SpawnRestriction.register(REPTISAURIO_SALVAJE, SpawnLocationTypes.ON_GROUND,
-                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, MobEntity::canMobSpawn);
+                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, QuiuSpawnLimit.limitar(MobEntity::canMobSpawn));
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(
                 RegistryKey.of(RegistryKeys.BIOME, id("selva_quiu")), RED_BIOME, YERMO_BIOME),
                 SpawnGroup.CREATURE, REPTISAURIO_SALVAJE, 6, 1, 1);
@@ -379,30 +380,30 @@ public class QuiuMod implements ModInitializer {
         // Chelonia y Narval son de agua: aparecen en el charco central y en los lagos de Quiu.
         FabricDefaultAttributeRegistry.register(CHELONIA, ChoneliaEntity.createAttributes());
         SpawnRestriction.register(CHELONIA, SpawnLocationTypes.IN_WATER,
-                Heightmap.Type.OCEAN_FLOOR, NarvalEntity::canSpawnInWater);
+                Heightmap.Type.OCEAN_FLOOR, QuiuSpawnLimit.limitar(NarvalEntity::canSpawnInWater));
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(
                 RegistryKey.of(RegistryKeys.BIOME, id("selva_quiu")), RED_BIOME, YERMO_BIOME),
-                SpawnGroup.WATER_CREATURE, CHELONIA, 10, 1, 2);
+                SpawnGroup.WATER_CREATURE, CHELONIA, 6, 1, 1);
 
         FabricDefaultAttributeRegistry.register(NARVAL, NarvalEntity.createAttributes());
         SpawnRestriction.register(NARVAL, SpawnLocationTypes.IN_WATER,
-                Heightmap.Type.OCEAN_FLOOR, NarvalEntity::canSpawnInWater);
+                Heightmap.Type.OCEAN_FLOOR, QuiuSpawnLimit.limitar(NarvalEntity::canSpawnInWater));
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(
                 RegistryKey.of(RegistryKeys.BIOME, id("selva_quiu")), RED_BIOME, YERMO_BIOME),
-                SpawnGroup.WATER_CREATURE, NARVAL, 10, 1, 2);
+                SpawnGroup.WATER_CREATURE, NARVAL, 8, 1, 2);
 
         // Zarinosa espigueya: vive en las cuevas (bajo tierra) de Quiu.
         FabricDefaultAttributeRegistry.register(ZARINOSA_ESPIGUEYA, ZarinosaEntity.createAttributes());
         SpawnRestriction.register(ZARINOSA_ESPIGUEYA, SpawnLocationTypes.ON_GROUND,
-                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ZarinosaEntity::canSpawnInCave);
+                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, QuiuSpawnLimit.limitar(ZarinosaEntity::canSpawnInCave));
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(
                 RegistryKey.of(RegistryKeys.BIOME, id("selva_quiu")), RED_BIOME, YERMO_BIOME),
-                SpawnGroup.MONSTER, ZARINOSA_ESPIGUEYA, 40, 1, 2);
+                SpawnGroup.MONSTER, ZARINOSA_ESPIGUEYA, 10, 1, 1);
 
         // Molusco rocoso: cuevas del Overworld y cuevas del Centro Quiu.
         FabricDefaultAttributeRegistry.register(MOLUSCO_ROCOSO, MolluscoRocosoEntity.createAttributes());
         SpawnRestriction.register(MOLUSCO_ROCOSO, SpawnLocationTypes.ON_GROUND,
-                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, MolluscoRocosoEntity::canSpawnInCave);
+                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, QuiuSpawnLimit.limitar(MolluscoRocosoEntity::canSpawnInCave));
         BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld().or(BiomeSelectors.includeByKey(
                 RegistryKey.of(RegistryKeys.BIOME, id("selva_quiu")), RED_BIOME, YERMO_BIOME)),
                 SpawnGroup.MONSTER, MOLUSCO_ROCOSO, 12, 1, 1);
@@ -410,15 +411,15 @@ public class QuiuMod implements ModInitializer {
         // Fluviosaurus: rios/lagos y cuevas altas del Centro Quiu.
         FabricDefaultAttributeRegistry.register(FLUVIOSAURUS, FluviosaurusEntity.createAttributes());
         SpawnRestriction.register(FLUVIOSAURUS, SpawnLocationTypes.UNRESTRICTED,
-                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, FluviosaurusEntity::canSpawnHere);
+                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, QuiuSpawnLimit.limitar(FluviosaurusEntity::canSpawnHere));
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(
                 RegistryKey.of(RegistryKeys.BIOME, id("selva_quiu")), RED_BIOME, YERMO_BIOME),
-                SpawnGroup.MONSTER, FLUVIOSAURUS, 8, 1, 1);
+                SpawnGroup.MONSTER, FLUVIOSAURUS, 5, 1, 1);
 
         // Gigantoceratops: gigante que embiste; vive en la superficie de Quiu como los demas dinosaurios.
         FabricDefaultAttributeRegistry.register(GIGANTOCERATOPS, GigantoceratopsEntity.createAttributes());
         SpawnRestriction.register(GIGANTOCERATOPS, SpawnLocationTypes.ON_GROUND,
-                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, MobEntity::canMobSpawn);
+                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, QuiuSpawnLimit.limitar(MobEntity::canMobSpawn));
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(
                 RegistryKey.of(RegistryKeys.BIOME, id("selva_quiu")), RED_BIOME, YERMO_BIOME),
                 SpawnGroup.CREATURE, GIGANTOCERATOPS, 4, 1, 1);
@@ -427,6 +428,9 @@ public class QuiuMod implements ModInitializer {
     /** Cambia el pasto/tierra de vanilla por los bloques de Quiu, solo dentro de la dimension. */
     private static void onChunkLoad(ServerWorld world, WorldChunk chunk) {
         if (!world.getRegistryKey().equals(QUIU_WORLD)) return;
+
+        // Un chunk ya procesado no se vuelve a recorrer (antes se repetia en cada carga).
+        if (QuiuWorldFix.yaProcesado(chunk)) return;
 
         boolean[] filled = QuiuWorldFix.fillOcean(chunk);
 

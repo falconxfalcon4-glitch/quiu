@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CAC",
+    "ABA",
+    "CAC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:coal"
+    },
+    "A": {
+      "item": "quiu:ambar"
+    },
+    "B": {
+      "item": "quiu:basura_plumosaurio"
+    }
+  },
+  "result": {
+    "id": "quiu:pegamento_primitivo",
+    "count": 1
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GPG",
+    "PGP",
+    "GPG"
+  ],
+  "key": {
+    "G": {
+      "item": "quiu:pegamento_primitivo"
+    },
+    "P": {
+      "item": "quiu:pelo_ecoria"
+    }
+  },
+  "result": {
+    "id": "quiu:cuerda_resistente",
+    "count": 1
+  }
+}

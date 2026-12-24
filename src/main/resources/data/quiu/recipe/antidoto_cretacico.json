@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BFB",
+    "SCS",
+    "BFB"
+  ],
+  "key": {
+    "B": {
+      "item": "quiu:baba_de_dactylo"
+    },
+    "F": {
+      "item": "quiu:fruta_vivina"
+    },
+    "S": {
+      "item": "quiu:sangre_de_reptisaurio"
+    },
+    "C": {
+      "item": "quiu:capsula_vacia"
+    }
+  },
+  "result": {
+    "id": "quiu:antidoto_cretacico",
+    "count": 1
+  }
+}

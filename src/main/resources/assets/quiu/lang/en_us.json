@@ -62,10 +62,12 @@
  "item.quiu.pechera_primitiva": "Primitive Chestplate",
  "item.quiu.pantalones_primitivos": "Primitive Leggings",
  "item.quiu.botas_primitivas": "Primitive Boots",
-  "item.quiu.mascara_anti_esporas": "Anti-spore mask",
-  "effect.quiu.antibiotico": "Antibiotic",
-  "item.quiu.baba_de_dactylo": "Dactylo slime",
-  "item.quiu.sangre_de_reptisaurio": "Reptisaur blood",
-  "item.quiu.capsula_vacia": "Empty capsule",
-  "item.quiu.antidoto_cretacico": "Cretaceous antidote"
+ "item.quiu.mascara_anti_esporas": "Anti-spore mask",
+ "effect.quiu.antibiotico": "Antibiotic",
+ "item.quiu.baba_de_dactylo": "Dactylo slime",
+ "item.quiu.sangre_de_reptisaurio": "Reptisaur blood",
+ "item.quiu.capsula_vacia": "Empty capsule",
+ "item.quiu.antidoto_cretacico": "Cretaceous antidote",
+ "key.quiu.guia": "Open Quiu guide",
+ "category.quiu": "Quiu Center"
 }

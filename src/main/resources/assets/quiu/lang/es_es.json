@@ -62,10 +62,12 @@
  "item.quiu.pechera_primitiva": "Pechera primitiva",
  "item.quiu.pantalones_primitivos": "Pantalones primitivos",
  "item.quiu.botas_primitivas": "Botas primitivas",
-  "item.quiu.mascara_anti_esporas": "Máscara anti esporas",
-  "effect.quiu.antibiotico": "Antibiótico",
-  "item.quiu.baba_de_dactylo": "Baba de dactylo",
-  "item.quiu.sangre_de_reptisaurio": "Sangre de reptisaurio",
-  "item.quiu.capsula_vacia": "Cápsula vacía",
-  "item.quiu.antidoto_cretacico": "Antídoto cretácico"
+ "item.quiu.mascara_anti_esporas": "Máscara anti esporas",
+ "effect.quiu.antibiotico": "Antibiótico",
+ "item.quiu.baba_de_dactylo": "Baba de dactylo",
+ "item.quiu.sangre_de_reptisaurio": "Sangre de reptisaurio",
+ "item.quiu.capsula_vacia": "Cápsula vacía",
+ "item.quiu.antidoto_cretacico": "Antídoto cretácico",
+ "key.quiu.guia": "Abrir guía de Quiu",
+ "category.quiu": "Centro Quiu"
 }

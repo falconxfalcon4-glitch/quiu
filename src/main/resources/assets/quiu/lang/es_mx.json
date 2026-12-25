@@ -69,5 +69,8 @@
  "item.quiu.capsula_vacia": "Cápsula vacía",
  "item.quiu.antidoto_cretacico": "Antídoto cretácico",
  "key.quiu.guia": "Abrir guía de Quiu",
- "category.quiu": "Centro Quiu"
+ "category.quiu": "Centro Quiu",
+ "block.quiu.helecho_quiu": "Helecho de Quiu",
+ "block.quiu.flor_cretacica": "Flor cretácica",
+ "block.quiu.arbusto_seco_quiu": "Matorral rojizo"
 }

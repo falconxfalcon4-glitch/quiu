@@ -69,5 +69,8 @@
  "item.quiu.capsula_vacia": "Empty capsule",
  "item.quiu.antidoto_cretacico": "Cretaceous antidote",
  "key.quiu.guia": "Open Quiu guide",
- "category.quiu": "Quiu Center"
+ "category.quiu": "Quiu Center",
+ "block.quiu.helecho_quiu": "Quiu Fern",
+ "block.quiu.flor_cretacica": "Cretaceous Flower",
+ "block.quiu.arbusto_seco_quiu": "Reddish Shrub"
 }

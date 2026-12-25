@@ -1,0 +1,47 @@
+{
+ "type": "minecraft:tree",
+ "config": {
+  "trunk_provider": {
+   "type": "minecraft:simple_state_provider",
+   "state": {
+    "Name": "quiu:tree_b_log",
+    "Properties": {
+     "axis": "y"
+    }
+   }
+  },
+  "trunk_placer": {
+   "type": "minecraft:dark_oak_trunk_placer",
+   "base_height": 9,
+   "height_rand_a": 3,
+   "height_rand_b": 2
+  },
+  "foliage_provider": {
+   "type": "minecraft:simple_state_provider",
+   "state": {
+    "Name": "quiu:tree_b_leaves"
+   }
+  },
+  "foliage_placer": {
+   "type": "minecraft:dark_oak_foliage_placer",
+   "radius": 1,
+   "offset": 0
+  },
+  "dirt_provider": {
+   "type": "minecraft:simple_state_provider",
+   "state": {
+    "Name": "minecraft:dirt"
+   }
+  },
+  "minimum_size": {
+   "type": "minecraft:three_layers_feature_size",
+   "limit": 1,
+   "upper_limit": 1,
+   "lower_size": 0,
+   "middle_size": 1,
+   "upper_size": 2
+  },
+  "ignore_vines": true,
+  "decorators": []
+ }
+}

@@ -2,7 +2,7 @@
  "type": "quiu:hollow_earth",
  "generator": {
   "type": "minecraft:noise",
-  "settings": "minecraft:overworld",
+  "settings": "quiu:quiu",
   "biome_source": {
    "type": "minecraft:multi_noise",
    "biomes": [

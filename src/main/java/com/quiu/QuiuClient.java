@@ -39,5 +39,7 @@ public class QuiuClient implements ClientModInitializer {
         com.quiu.client.PrimitiveArmorClient.register();
         com.quiu.client.MascaraClient.register();
         com.quiu.client.GuiaKey.register();
+        net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlocks(net.minecraft.client.render.RenderLayer.getCutout(),
+                QuiuPlantas.HELECHO, QuiuPlantas.FLOR, QuiuPlantas.MATORRAL);
     }
 }

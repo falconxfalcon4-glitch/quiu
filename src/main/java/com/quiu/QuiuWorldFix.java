@@ -1,5 +1,6 @@
 package com.quiu;
 
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
@@ -12,163 +13,81 @@ import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.WorldChunk;
 
 /**
- * Arreglos de terreno de la dimension Quiu que se aplican al cargar cada chunk:
- * 1) rellena los oceanos con tierra (todo es tierra, sin agua enorme),
- * 2) reparte pasto corto y flores,
- * 3) construye el "cielo" de roca con picos colgando (tierra hueca).
+ * Detalles de la dimension Quiu al cargar cada chunk nuevo: superficie mezclada,
+ * plantas, frutas en los arboles y el techo de roca.
  */
 public final class QuiuWorldFix {
     private QuiuWorldFix() {}
 
     private static final SimplexNoiseSampler NOISE = new SimplexNoiseSampler(Random.create(20260101L));
 
-    /** Ultimo bloque de agua del oceano vanilla (nivel del mar 63). */
-    private static final int SEA_TOP = 62;
     /** Altura del punto mas bajo de la capa de techo (sin picos). */
     private static final int CEIL_BASE = 198;
     /** Cuanto cuelgan los picos mas largos hacia abajo. */
     private static final int CEIL_DROP = 45;
     /** Grosor de la capa de techo. */
     private static final int CEIL_THICK = 10;
-    /** Ruido sobre el que hay lago (mas alto = menos lagos; 0.2 = cantidad media). */
-    private static final double LAKE_THRESHOLD = 0.2;
-    /** Profundidad maxima de los lagos. */
-    private static final int LAKE_MAX_DEPTH = 8;
-    /** Radio alrededor del charco de llegada que no se toca. */
-    private static final int EXCLUDE = QuiuArrival.R + 5;
-
-    /** Convierte el fondo de los oceanos en tierra con pasto (ya no hay oceanos). */
-    public static boolean[] fillOcean(WorldChunk chunk) {
-        boolean[] filled = new boolean[256];
-        ChunkPos cp = chunk.getPos();
-        BlockState dirt = Blocks.DIRT.getDefaultState();
-        BlockState grass = Blocks.GRASS_BLOCK.getDefaultState();
-        BlockPos.Mutable pos = new BlockPos.Mutable();
-        for (int dx = 0; dx < 16; dx++) {
-            for (int dz = 0; dz < 16; dz++) {
-                int x = cp.getStartX() + dx;
-                int z = cp.getStartZ() + dz;
-                int cx = x - QuiuArrival.CX;
-                int cz = z - QuiuArrival.CZ;
-                if (cx * cx + cz * cz <= EXCLUDE * EXCLUDE) continue;
-                int floor = chunk.sampleHeightmap(Heightmap.Type.OCEAN_FLOOR, x, z) - 1;
-                if (floor >= SEA_TOP) continue;
-                pos.set(x, SEA_TOP, z);
-                if (!chunk.getBlockState(pos).isOf(Blocks.WATER)) continue;
-
-                // zonas de lago: se queda agua, pero poco profunda (maximo LAKE_MAX_DEPTH)
-                double n = NOISE.sample(x / 120.0 + 300.0, z / 120.0 - 200.0);
-                if (n > LAKE_THRESHOLD) {
-                    int depth = Math.max(1, Math.min(LAKE_MAX_DEPTH, 1 + (int) ((n - LAKE_THRESHOLD) * 40)));
-                    int bed = SEA_TOP - depth;           // ultimo bloque de tierra bajo el agua
-                    for (int y = floor + 1; y <= bed; y++) {
-                        pos.set(x, y, z);
-                        chunk.setBlockState(pos, dirt, false);
-                    }
-                    continue;
-                }
-
-                for (int y = floor + 1; y <= SEA_TOP; y++) {
-                    pos.set(x, y, z);
-                    chunk.setBlockState(pos, dirt, false);
-                }
-                pos.set(x, SEA_TOP + 1, z);
-                chunk.setBlockState(pos, grass, false);
-                filled[dx * 16 + dz] = true;
-            }
-        }
-        return filled;
+    /** Mezcla de superficie: true = pasto verde de Quiu, false = tierra rojiza. */
+    public static boolean verde(int x, int z, boolean zonaRoja) {
+        double n = NOISE.sample(x / 48.0, z / 48.0) + ((hash(x, z) & 15) - 7) / 60.0; // bordes difuminados
+        return n > (zonaRoja ? -0.05 : -0.55);
     }
 
-    /**
-     * Arboles sobre la tierra que antes era oceano (los de los biomas no llegan ahi porque
-     * el relleno ocurre despues de generar). Pocos y separados, de 4 formas distintas.
-     */
-    public static void trees(WorldChunk chunk, boolean[] filled) {
-        ChunkPos cp = chunk.getPos();
-        BlockPos.Mutable pos = new BlockPos.Mutable();
-        int lastLx = -99;
-        int lastLz = -99;
-        for (int i = 0; i < 2; i++) {
-            int hh = hash(cp.x * 7919 + i * 131, cp.z * 104729 - i * 977);
-            if (((hh >>> 12) & 15) >= 10) continue;                 // ~60% de intentos
-            int lx = 4 + ((hh >>> 3) & 7);                           // 4..11: el arbol cabe en el chunk
-            int lz = 4 + ((hh >>> 7) & 7);
-            if (Math.abs(lx - lastLx) < 7 && Math.abs(lz - lastLz) < 7) continue;
-            if (!filled[lx * 16 + lz]) continue;
-
-            int x = cp.getStartX() + lx;
-            int z = cp.getStartZ() + lz;
-            int ground = chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, x, z) - 1;
-            pos.set(x, ground, z);
-            if (!chunk.getBlockState(pos).isOf(QuiuMod.GRASS) && !chunk.getBlockState(pos).isOf(QuiuMod.RED_DIRT)) continue;
-
-            boolean red = chunk.getBiomeForNoiseGen(x >> 2, ground >> 2, z >> 2).matchesKey(QuiuMod.RED_BIOME)
-                    || chunk.getBiomeForNoiseGen(x >> 2, ground >> 2, z >> 2).matchesKey(QuiuMod.YERMO_BIOME);
-            BlockState log = (red ? QuiuMod.TREE_B_LOG : QuiuMod.TREE_A_LOG).getDefaultState();
-            BlockState leaves = (red ? QuiuMod.TREE_B_LEAVES : QuiuMod.TREE_A_LEAVES).getDefaultState()
-                    .with(LeavesBlock.PERSISTENT, true);
-
-            int variant = ((hh >>> 16) & 255) % 4;
-            int extra = (hh >>> 24) & 3;
-            int h;
-            switch (variant) {
-                case 0 -> h = 6 + extra;          // pequeno
-                case 1 -> h = 10 + extra;         // mediano
-                case 2 -> h = 14 + extra;         // alto
-                default -> h = 10 + extra;        // torcido
-            }
-            boolean bent = variant == 3;
-            boolean small = variant == 0;
-
-            for (int k = 0; k < h; k++) {
-                int ox = (bent && k >= h / 2) ? 1 : 0;
-                pos.set(x + ox, ground + 1 + k, z);
-                chunk.setBlockState(pos, log, false);
-            }
-            int topX = x + (bent ? 1 : 0);
-            int topY = ground + h;
-            int[] radii = {2, 3, 3, 2, 1};
-            for (int dy = -2; dy <= 2; dy++) {
-                int r = small ? Math.max(1, radii[dy + 2] - 1) : radii[dy + 2];
-                for (int dx = -r; dx <= r; dx++) {
-                    for (int dz = -r; dz <= r; dz++) {
-                        if (dx * dx + dz * dz > r * r + 1) continue;
-                        int px = topX + dx;
-                        int pz = z + dz;
-                        if (px < cp.getStartX() || px > cp.getEndX() || pz < cp.getStartZ() || pz > cp.getEndZ()) continue;
-                        pos.set(px, topY + dy, pz);
-                        if (chunk.getBlockState(pos).isAir()) {
-                            chunk.setBlockState(pos, leaves, false);
-                        }
-                    }
-                }
-            }
-            lastLx = lx;
-            lastLz = lz;
-        }
-    }
-
-    /** Pasto corto y algunas flores sobre el pasto de Quiu (posiciones fijas por coordenadas). */
+    /** Pasto, helechos, flores y matorrales en manchas. */
     public static void decorate(WorldChunk chunk) {
         ChunkPos cp = chunk.getPos();
-        BlockState tuft = Blocks.SHORT_GRASS.getDefaultState();
-        BlockState[] flowers = {
-                Blocks.DANDELION.getDefaultState(), Blocks.POPPY.getDefaultState(),
-                Blocks.AZURE_BLUET.getDefaultState(), Blocks.OXEYE_DAISY.getDefaultState()};
         BlockPos.Mutable pos = new BlockPos.Mutable();
         for (int dx = 0; dx < 16; dx++) {
             for (int dz = 0; dz < 16; dz++) {
                 int x = cp.getStartX() + dx;
                 int z = cp.getStartZ() + dz;
-                int r = hash(x, z) & 1023;
-                if (r >= 230) continue;
+                int h = hash(x, z);
+                int r = h & 1023;
                 int top = chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, x, z) - 1;
                 pos.set(x, top, z);
-                if (!chunk.getBlockState(pos).isOf(QuiuMod.GRASS)) continue;
+                BlockState suelo = chunk.getBlockState(pos);
+                boolean pasto = suelo.isOf(QuiuMod.GRASS);
+                if (!pasto && !suelo.isOf(QuiuMod.RED_DIRT)) continue;
                 pos.set(x, top + 1, z);
                 if (!chunk.getBlockState(pos).isAir()) continue;
-                chunk.setBlockState(pos, r < 210 ? tuft : flowers[r % 4], false);
+                double mancha = NOISE.sample(x / 22.0 + 500.0, z / 22.0);
+                Block planta = null;
+                if (pasto) {
+                    if (mancha > 0.35 && r < 420) planta = QuiuPlantas.HELECHO;
+                    else if (mancha < -0.55 && r < 160) planta = QuiuPlantas.FLOR;
+                    else if (r < 260) planta = Blocks.SHORT_GRASS;
+                    else if (r < 300) planta = Blocks.FERN;
+                    else if (r < 308) planta = Blocks.DANDELION;
+                } else if (r < 45) {
+                    planta = QuiuPlantas.MATORRAL;
+                }
+                if (planta != null) chunk.setBlockState(pos, planta.getDefaultState(), false);
+            }
+        }
+    }
+
+    /** Cuelga frutas bajo las hojas de los arboles. */
+    public static void frutas(WorldChunk chunk) {
+        ChunkPos cp = chunk.getPos();
+        Block[] frutas = {QuiuMod.FRUTA_ECORIA_BLOCK, QuiuMod.FRUTA_SOLARIA_BLOCK,
+                QuiuMod.FRUTA_VISIONERA_BLOCK, QuiuMod.FRUTA_VIVINA_BLOCK};
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        for (int dx = 0; dx < 16; dx++) {
+            for (int dz = 0; dz < 16; dz++) {
+                int x = cp.getStartX() + dx;
+                int z = cp.getStartZ() + dz;
+                int h = hash(x * 31 + 7, z * 17 - 3);
+                if (Math.floorMod(h, 22) != 0) continue;
+                int top = chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, x, z) - 1;
+                for (int y = top; y > top - 32; y--) {
+                    pos.set(x, y, z);
+                    if (!(chunk.getBlockState(pos).getBlock() instanceof LeavesBlock)) continue;
+                    pos.set(x, y - 1, z);
+                    if (chunk.getBlockState(pos).isAir()) {
+                        chunk.setBlockState(pos, frutas[Math.floorMod(h >>> 8, 4)].getDefaultState(), false);
+                        break;
+                    }
+                }
             }
         }
     }

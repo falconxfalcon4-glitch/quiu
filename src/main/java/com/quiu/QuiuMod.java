@@ -335,6 +335,8 @@ public class QuiuMod implements ModInitializer {
     public void onInitialize() {
         QuiuKeepInventory.register();
         QuiuSpawnLimit.register();
+        QuiuPlantas.register();
+        ServerTickEvents.END_SERVER_TICK.register(QuiuSpawner::tick);
         ServerChunkEvents.CHUNK_LOAD.register(QuiuMod::onChunkLoad);
         ServerTickEvents.END_SERVER_TICK.register(QuiuTeleport::tick);
         ServerTickEvents.END_SERVER_TICK.register(QuiuEffects::tick);
@@ -432,8 +434,6 @@ public class QuiuMod implements ModInitializer {
         // Un chunk ya procesado no se vuelve a recorrer (antes se repetia en cada carga).
         if (QuiuWorldFix.yaProcesado(chunk)) return;
 
-        boolean[] filled = QuiuWorldFix.fillOcean(chunk);
-
         ChunkPos cp = chunk.getPos();
         int minX = cp.getStartX();
         int minZ = cp.getStartZ();
@@ -455,7 +455,7 @@ public class QuiuMod implements ModInitializer {
                     BlockState s = chunk.getBlockState(pos);
                     BlockState rep = null;
                     if (s.isOf(Blocks.GRASS_BLOCK)) {
-                        rep = redZone ? red : grass;
+                        rep = QuiuWorldFix.verde(x, z, redZone) ? grass : red;
                     } else if (s.isOf(Blocks.DIRT) || s.isOf(Blocks.COARSE_DIRT) || s.isOf(Blocks.PODZOL) || s.isOf(Blocks.ROOTED_DIRT)) {
                         rep = redZone ? red : dirt;
                     }
@@ -470,7 +470,7 @@ public class QuiuMod implements ModInitializer {
         }
 
         QuiuWorldFix.decorate(chunk);
-        QuiuWorldFix.trees(chunk, filled);
+        QuiuWorldFix.frutas(chunk);
         QuiuWorldFix.ceiling(chunk);
     }
 }
